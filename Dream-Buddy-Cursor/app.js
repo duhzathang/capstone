@@ -45,10 +45,10 @@ const panel = (title,body) => go('home','‹ Home','back')+'<section class="pane
 const actions = (...items) => '<div class="actions">'+items.join('')+'</div>';
 const note = content => '<div class="note">'+content+'</div>';
 const buddies = [
-  {id:'buddy', name:'Buddy', kind:'puppy', src:'assets/buddy.jpg', alt:'Buddy, a cheerful puppy in aviator goggles, waves hello.'},
-  {id:'pip', name:'Pip', kind:'bunny', src:'assets/pip.jpg', alt:'Pip, a cheerful bunny in a blue scarf, waves hello.'},
-  {id:'mochi', name:'Mochi', kind:'bear', src:'assets/mochi.jpg', alt:'Mochi, a cheerful bear in a blue scarf, waves hello.'},
-  {id:'nori', name:'Nori', kind:'cat', src:'assets/nori.jpg', alt:'Nori, a cheerful cat in a blue scarf, waves hello.'}
+  {id:'buddy', name:'Buddy', kind:'puppy', src:'assets/buddy.jpg', body:'assets/buddy-body.png', alt:'Buddy, a cheerful puppy in aviator goggles, waves hello.'},
+  {id:'pip', name:'Pip', kind:'bunny', src:'assets/pip.jpg', body:'assets/pip-body.png', alt:'Pip, a cheerful bunny in a blue scarf, waves hello.'},
+  {id:'mochi', name:'Mochi', kind:'bear', src:'assets/mochi.jpg', body:'assets/mochi-body.png', alt:'Mochi, a cheerful bear in a blue scarf, waves hello.'},
+  {id:'nori', name:'Nori', kind:'cat', src:'assets/nori.jpg', body:'assets/nori-body.png', alt:'Nori, a cheerful cat in a blue scarf, waves hello.'}
 ];
 const buddyLines = {
   procedure:'will stay while you learn what happens.',
@@ -64,39 +64,20 @@ function palFace(id){
   const pal = buddies.find(item => item.id===id);
   return '<img class="pal-photo" alt="" src="'+pal.src+'">';
 }
-function fullBody(pal){
-  const ears={
-    buddy:'<ellipse cx="18" cy="30" rx="11" ry="15" fill="#8d5a3c"/><ellipse cx="62" cy="30" rx="11" ry="15" fill="#8d5a3c"/>',
-    pip:'<ellipse cx="24" cy="14" rx="7" ry="20" fill="#f7c3d0" stroke="#e7a0b4" stroke-width="1"/><ellipse cx="56" cy="14" rx="7" ry="20" fill="#f7c3d0" stroke="#e7a0b4" stroke-width="1"/>',
-    mochi:'<circle cx="16" cy="32" r="12" fill="#c4896a"/><circle cx="64" cy="32" r="12" fill="#c4896a"/>',
-    nori:'<polygon points="14,38 8,10 30,28" fill="#e0b07a"/><polygon points="66,38 72,10 50,28" fill="#e0b07a"/>'
-  }[pal.id]||'';
-  const goggles=pal.id==='buddy'
-    ? '<rect x="20" y="28" width="40" height="11" rx="5" fill="#c9844a"/><circle cx="30" cy="33" r="7" fill="#9fd8f2" stroke="#5c4030" stroke-width="2"/><circle cx="50" cy="33" r="7" fill="#9fd8f2" stroke="#5c4030" stroke-width="2"/>'
-    : '';
-  return '<svg class="body" viewBox="0 0 80 132" aria-hidden="true">'+
-    '<ellipse cx="28" cy="120" rx="9" ry="5" fill="#f3d2b8"/><ellipse cx="52" cy="120" rx="9" ry="5" fill="#f3d2b8"/>'+
-    '<rect x="22" y="78" width="12" height="40" rx="6" fill="#ffe9d6" stroke="#2a3350" stroke-width="1.4"/>'+
-    '<rect x="46" y="78" width="12" height="40" rx="6" fill="#ffe9d6" stroke="#2a3350" stroke-width="1.4"/>'+
-    '<rect x="8" y="64" width="12" height="26" rx="6" fill="#ffe9d6" stroke="#2a3350" stroke-width="1.4"/>'+
-    '<rect x="60" y="48" width="12" height="28" rx="6" fill="#ffe9d6" stroke="#2a3350" stroke-width="1.4"/>'+
-    '<rect x="16" y="56" width="48" height="34" rx="16" fill="#fff6ee" stroke="#2a3350" stroke-width="1.6"/>'+
-    '<path d="M18 62c8 12 36 12 44 0 1 16-8 24-22 24S17 78 18 62z" fill="#5eb4e0" stroke="#2a3350" stroke-width="1.2"/>'+
-    '<polygon points="40,68 47,84 40,78 33,84" fill="#ffd15c" stroke="#c4841a" stroke-width="1.2"/>'+
-    ears+
-    '<circle cx="40" cy="40" r="22" fill="#fff6ee" stroke="#2a3350" stroke-width="1.6"/>'+
-    goggles+
-    '<circle cx="32" cy="44" r="3.1" fill="#241c16"/><circle cx="33" cy="43" r="1" fill="#fff"/>'+
-    '<circle cx="48" cy="44" r="3.1" fill="#241c16"/><circle cx="49" cy="43" r="1" fill="#fff"/>'+
-    '<ellipse cx="40" cy="51" rx="4" ry="3" fill="#5c4030"/>'+
-    '<path d="M33 55c4 5 10 5 14 0" fill="none" stroke="#e07a7a" stroke-width="2" stroke-linecap="round"/>'+
-    '<circle cx="25" cy="50" r="3.2" fill="#ffb7c0"/><circle cx="55" cy="50" r="3.2" fill="#ffb7c0"/>'+
-    '</svg>';
-}
 function companion(page){
-  if(isTeen()) return '';
+  if(isTeen() || page==='breath' || page==='preview') return '';
   const pal = chosen();
-  return '<div class="companion"><span class="pop stand">'+fullBody(pal)+'</span><p><strong>'+pal.name+'</strong> '+buddyLines[page]+'</p></div>';
+  return '<p class="with-buddy"><strong>'+pal.name+'</strong> '+buddyLines[page]+'</p>';
+}
+function placeCorner(){
+  document.querySelector('.corner-buddy')?.remove();
+  if(isTeen() || !buddyLines[state.page] || state.page==='breath' || state.page==='preview') return;
+  const pal = chosen();
+  const node = document.createElement('div');
+  node.className = 'corner-buddy';
+  node.setAttribute('aria-hidden','true');
+  node.innerHTML = '<img alt="" src="'+pal.body+'">';
+  document.querySelector('.phone-screen').append(node);
 }
 function home(){
   const pal = chosen();
@@ -115,7 +96,7 @@ function guide(){
 }
 function breath(){
   const pal = chosen();
-  return panel(isTeen()?'Coping Tools':'Breathe & Relax',companion('breath')+'<p>Follow the circle if that feels comfortable. You can stop whenever you like.</p><div class="breath-stage" id="breath-stage"><div class="breath-pal">'+fullBody(pal)+'</div><div class="orb" id="orb" role="status">Ready</div></div><p id="breath-count">Three rounds of gentle breathing.</p>'+actions('<button class="primary" data-action="start" id="start">Start breathing</button><button class="outline" data-action="stop" id="stop" disabled>Stop</button>',isTeen()?go('ground','Try grounding'):''));
+  return panel(isTeen()?'Coping Tools':'Breathe & Relax','<p class="breath-lead">'+pal.name+' breathes with you. Follow the circle if that feels comfortable. You can stop whenever you like.</p><div class="breath-stage" id="breath-stage"><img class="breath-pal" alt="" src="'+pal.body+'"><div class="orb-wrap"><div class="orb" id="orb" role="status">Ready</div></div></div><p id="breath-count">Three rounds of gentle breathing.</p>'+actions('<button class="primary" data-action="start" id="start">Start breathing</button><button class="outline" data-action="stop" id="stop" disabled>Stop</button>',isTeen()?go('ground','Try grounding'):''));
 }
 function setBreath(breathingIn){
   document.querySelector('#orb')?.classList.toggle('in',breathingIn);
@@ -168,14 +149,16 @@ const roomItems = [
 ];
 function preview(){
   return panel('Explore the blood draw room',
-    companion('preview')+'<p>'+chosen().name+' walks around the room in 3D. Move your phone and the view follows. You can also drag to look around, then select a marker to learn about an item.</p>'+
-    '<div class="room-shell"><div class="room" id="room-model" tabindex="0" aria-label="Room preview. Move your phone or use the arrow keys to look around.">'+
+    companion('preview')+'<p>Tap Use phone motion, then move the phone and '+chosen().name+' walks. Hold it still and '+chosen().name+' stays put. Drag only looks around.</p>'+
+    '<div class="room-shell"><div class="room" id="room-model" tabindex="0" aria-label="Room preview. Move your phone and '+chosen().name+' walks. Drag to look around.">'+
     '<canvas aria-hidden="true"></canvas>'+
     roomItems.map((item,index)=>'<button class="marker" type="button" data-action="preview" data-value="'+index+'" aria-label="'+item.title+'" aria-pressed="false">+</button>').join('')+
-    '</div><div class="room-controls" role="group" aria-label="Room controls">'+
+    '</div><p id="motion-note">Phone motion is off until you allow it.</p><div class="room-controls" role="group" aria-label="Room controls">'+
+    action('motion','Use phone motion','primary')+
+    action('fullscreen','Full screen')+
     action('room-turn','Rotate left','outline','-1')+action('room-turn','Rotate right','outline','1')+
     action('room-zoom','Zoom in','outline','1')+action('room-zoom','Zoom out','outline','-1')+
-    action('room-reset','Reset view')+action('motion','Buddy follows your phone')+'</div>'+
+    action('room-reset','Reset view')+'</div>'+
     '<div class="steps room-tabs" role="group" aria-label="Room items">'+
     roomItems.map((item,index)=>action('preview',item.title,'outline',index)).join('')+
     '</div>'+note('<div id="room-info" role="status"></div>')+'</div>');
@@ -250,75 +233,53 @@ function makeRoom(){
 }
 const modelFaces=makeRoom();
 let roomView=null;
-function buddyFaces(now){
-  const faces=[];
-  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const t=reduce?0:now/1000;
-  const path=t*0.85;
-  const step=Math.sin(t*6.4);
-  const bob=reduce?0:Math.abs(Math.cos(t*6.4))*0.04;
-  const px=0.32+Math.cos(path)*0.36;
-  const pz=0.1+Math.sin(path)*0.28;
-  const u=1.7;
-  const yaw=Math.atan2(-Math.sin(path), Math.cos(path));
-  const cream=[255,236,220], brown=[141,90,60], scarf=[94,180,224], star=[255,209,92];
-  const nose=[92,64,48], dark=[36,28,22], blush=[255,170,180], lens=[159,216,242];
-  function world(p){
-    const c=Math.cos(yaw), s=Math.sin(yaw);
-    return [px+p[0]*c-p[2]*s, p[1]+bob, pz+p[0]*s+p[2]*c];
+function cutOutCharacter(img){
+  const canvas=document.createElement('canvas');
+  canvas.width=img.width;
+  canvas.height=img.height;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  if(!ctx)return {canvas:img,sx:0,sy:0,sw:img.width,sh:img.height};
+  ctx.drawImage(img,0,0);
+  const frame=ctx.getImageData(0,0,canvas.width,canvas.height);
+  const data=frame.data;
+  const w=canvas.width, h=canvas.height;
+  const seen=new Uint8Array(w*h);
+  const queue=[];
+  function isSky(i){
+    const r=data[i], g=data[i+1], b=data[i+2];
+    if(g>70 && g>r+30 && g>b+30)return true;
+    if(b>r+6 && b>150 && g>140)return true;
+    if(g>r+12 && g>=b-15 && g>100 && r<220)return true;
+    if(Math.min(r,g,b)>186 && b+8>=r && b>170)return true;
+    return false;
   }
-  function spinX(p, angle){
-    const c=Math.cos(angle), s=Math.sin(angle);
-    return [p[0], p[1]*c-p[2]*s, p[1]*s+p[2]*c];
+  for(let x=0;x<w;x++){queue.push(x,0,x,h-1);}
+  for(let y=0;y<h;y++){queue.push(0,y,w-1,y);}
+  for(let n=0;n<queue.length;n+=2){
+    const x=queue[n], y=queue[n+1];
+    if(x<0||y<0||x>=w||y>=h)continue;
+    const p=y*w+x;
+    if(seen[p])continue;
+    seen[p]=1;
+    if(!isSky(p*4))continue;
+    data[p*4+3]=0;
+    queue.push(x-1,y,x+1,y,x,y-1,x,y+1);
   }
-  function box(w,h,d,color,toLocal){
-    const hw=w/2, hh=h/2, hd=d/2;
-    const pts=[[-hw,-hh,-hd],[hw,-hh,-hd],[hw,-hh,hd],[-hw,-hh,hd],[-hw,hh,-hd],[hw,hh,-hd],[hw,hh,hd],[-hw,hh,hd]]
-      .map(point=>world(toLocal(point)));
-    const sides=[[0,1,2,3],[4,7,6,5],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]];
-    const lighting=[.72,1.08,.8,.92,1,.84];
-    sides.forEach((side,index)=>{
-      faces.push({points:side.map(i=>pts[i]), color:'rgb('+color.map(value=>Math.min(255,Math.round(value*lighting[index]))).join(',')+')'});
-    });
+  ctx.putImageData(frame,0,0);
+  let minX=w, minY=h, maxX=0, maxY=0;
+  for(let y=0;y<h;y++){
+    for(let x=0;x<w;x++){
+      if(data[(y*w+x)*4+3]<24)continue;
+      if(x<minX)minX=x;
+      if(y<minY)minY=y;
+      if(x>maxX)maxX=x;
+      if(y>maxY)maxY=y;
+    }
   }
-  const at=(x,y,z)=>point=>[point[0]+x, point[1]+y, point[2]+z];
-  function limb(x,y,z,w,h,d,color,angle){
-    box(w,h,d,color,point=>{
-      const hung=[point[0], point[1]-h/2, point[2]];
-      const swung=spinX(hung, angle);
-      return [swung[0]+x, swung[1]+y, swung[2]+z];
-    });
-  }
-  limb(-0.11*u,0.46*u,0,0.13*u,0.38*u,0.13*u,cream,step*0.55);
-  limb(0.11*u,0.46*u,0,0.13*u,0.38*u,0.13*u,cream,-step*0.55);
-  limb(-0.24*u,0.78*u,0,0.1*u,0.28*u,0.1*u,cream,-step*0.45);
-  limb(0.24*u,0.86*u,0,0.1*u,0.3*u,0.1*u,cream,step*0.45-0.35);
-  box(0.42*u,0.36*u,0.28*u,cream,at(0,0.64*u,0));
-  box(0.34*u,0.12*u,0.3*u,scarf,at(0,0.78*u,0.02*u));
-  box(0.12*u,0.12*u,0.06*u,star,at(0.02*u,0.7*u,0.16*u));
-  box(0.34*u,0.32*u,0.3*u,cream,at(0,1.08*u,0));
-  const kind=chosen().id;
-  if(kind==='pip'){
-    box(0.08*u,0.34*u,0.08*u,blush,at(-0.12*u,1.32*u,0));
-    box(0.08*u,0.34*u,0.08*u,blush,at(0.12*u,1.32*u,0));
-  }else if(kind==='nori'){
-    box(0.1*u,0.16*u,0.08*u,brown,at(-0.16*u,1.28*u,0));
-    box(0.1*u,0.16*u,0.08*u,brown,at(0.16*u,1.28*u,0));
-  }else if(kind==='mochi'){
-    box(0.14*u,0.14*u,0.1*u,brown,at(-0.18*u,1.16*u,0));
-    box(0.14*u,0.14*u,0.1*u,brown,at(0.18*u,1.16*u,0));
-  }else{
-    box(0.12*u,0.2*u,0.08*u,brown,at(-0.2*u,1.02*u,0));
-    box(0.12*u,0.2*u,0.08*u,brown,at(0.2*u,1.02*u,0));
-    box(0.12*u,0.08*u,0.04*u,lens,at(-0.08*u,1.22*u,0.14*u));
-    box(0.12*u,0.08*u,0.04*u,lens,at(0.08*u,1.22*u,0.14*u));
-    box(0.28*u,0.05*u,0.05*u,brown,at(0,1.22*u,0.12*u));
-  }
-  box(0.06*u,0.06*u,0.04*u,dark,at(-0.07*u,1.08*u,0.15*u));
-  box(0.06*u,0.06*u,0.04*u,dark,at(0.07*u,1.08*u,0.15*u));
-  box(0.08*u,0.06*u,0.06*u,nose,at(0,1.0*u,0.16*u));
-  box(0.08*u,0.16*u,0.08*u,cream,at(0,0.7*u,-0.2*u));
-  return faces;
+  if(maxX<minX)return {canvas,sx:0,sy:0,sw:w,sh:h};
+  const pad=6;
+  const sx=Math.max(0,minX-pad), sy=Math.max(0,minY-pad);
+  return {canvas,sx,sy,sw:Math.min(w-sx,maxX-minX+1+pad*2),sh:Math.min(h-sy,maxY-minY+1+pad*2)};
 }
 function mountRoom(){
   const stage=document.querySelector('#room-model');
@@ -332,17 +293,74 @@ function mountRoom(){
   }
   const defaultAngle=-.32;
   let angle=defaultAngle, zoom=1, drag=null, frame=0;
+  const buddy={x:-0.08,z:0.2,phase:0,moving:false};
+  let lastMove=0, orientSample=null, usesRotation=false, heardMotion=false;
+  const palImg=new Image();
+  let palReady=false, palCut=null;
+  palImg.onload=()=>{palCut=cutOutCharacter(palImg);palReady=true;draw();};
+  palImg.src=chosen().body;
+  function clampBuddy(){
+    buddy.x=Math.max(-0.55,Math.min(1.05,buddy.x));
+    buddy.z=Math.max(-0.7,Math.min(0.85,buddy.z));
+  }
+  function walkBy(dx,dz){
+    if(Math.hypot(dx,dz)<0.0004)return;
+    buddy.x+=dx;
+    buddy.z+=dz;
+    clampBuddy();
+    buddy.phase+=Math.hypot(dx,dz)*18;
+    buddy.moving=true;
+    lastMove=performance.now();
+  }
+  function motionNote(text){
+    const note=document.querySelector('#motion-note');
+    if(note)note.textContent=text;
+  }
+  function listenForMotion(){
+    window.removeEventListener('deviceorientation',onOrient);
+    window.removeEventListener('devicemotion',onMotion);
+    window.addEventListener('deviceorientation',onOrient);
+    window.addEventListener('devicemotion',onMotion);
+  }
+  function stepFromPhone(side,forward){
+    const c=Math.cos(angle), s=Math.sin(angle);
+    walkBy(side*c+forward*s, side*s-forward*c);
+  }
   function onOrient(event){
     if(event.gamma==null)return;
-    angle=defaultAngle+event.gamma*0.018;
+    if(!heardMotion){heardMotion=true;motionNote(chosen().name+' is using this phone’s motion. Hold still and they stay put.');}
+    angle=defaultAngle+event.gamma*0.012;
+    if(usesRotation)return;
+    const now=performance.now();
+    if(!orientSample){orientSample={g:event.gamma,b:event.beta||0,t:now};return;}
+    const dt=now-orientSample.t;
+    if(dt<80)return;
+    const dg=event.gamma-orientSample.g, db=(event.beta||0)-orientSample.b;
+    orientSample={g:event.gamma,b:event.beta||0,t:now};
+    const rate=Math.hypot(dg,db)/dt*1000;
+    if(rate<18)return;
+    const gain=0.01;
+    stepFromPhone(-dg*gain, db*gain);
+  }
+  function onMotion(event){
+    const spin=event.rotationRate;
+    if(!spin || (spin.beta==null && spin.gamma==null))return;
+    usesRotation=true;
+    if(!heardMotion){heardMotion=true;motionNote(chosen().name+' is using this phone’s motion. Hold still and they stay put.');}
+    const beta=spin.beta||0, gamma=spin.gamma||0;
+    if(Math.hypot(spin.alpha||0,beta,gamma)<22)return;
+    const gain=0.00018;
+    stepFromPhone(-gamma*gain, beta*gain);
   }
   function draw(now){
+    if(now-lastMove>220)buddy.moving=false;
     const {width,height}=stage.getBoundingClientRect();
     if(!width || !height)return;
     const density=Math.min(window.devicePixelRatio||1,2);
-    canvas.width=Math.round(width*density);
-    canvas.height=Math.round(height*density);
+    const nextW=Math.round(width*density), nextH=Math.round(height*density);
+    if(canvas.width!==nextW || canvas.height!==nextH){canvas.width=nextW;canvas.height=nextH;}
     ctx.setTransform(density,0,0,density,0,0);
+    ctx.clearRect(0,0,width,height);
     const scale=Math.min(width/6.3,height/4.3)*zoom;
     const cosine=Math.cos(angle), sine=Math.sin(angle);
     function project([x,y,z]){
@@ -352,7 +370,10 @@ function mountRoom(){
       const perspective=11/distance;
       return [width*.5+horizontal*scale*perspective,height*.62+(depth*.53-y*.85)*scale*perspective,distance];
     }
-    const projected=modelFaces.concat(buddyFaces(now||performance.now())).map(face=>{
+    const feet=project([buddy.x,0.02,buddy.z]);
+    const head=project([buddy.x,1.75,buddy.z]);
+    const buddyDepth=(feet[2]+head[2])/2;
+    const projected=modelFaces.map(face=>{
       const points=face.points.map(project);
       return {points,color:face.color,depth:points.reduce((sum,p)=>sum+p[2],0)/points.length};
     }).sort((first,second)=>second.depth-first.depth);
@@ -360,16 +381,35 @@ function mountRoom(){
     ctx.beginPath();
     ctx.ellipse(width*.5,height*.78,Math.min(width*.43,scale*2.6),scale*.63,0,0,Math.PI*2);
     ctx.fill();
+    let drewBuddy=false;
+    function drawBuddy(){
+      drewBuddy=true;
+      if(!palReady)return;
+      const bob=buddy.moving?Math.abs(Math.sin(buddy.phase))*6:0;
+      const aspect=palCut.sw/palCut.sh;
+      const spriteH=Math.abs(feet[1]-head[1]);
+      const spriteW=spriteH*aspect;
+      const left=feet[0]-spriteW*0.48;
+      const top=feet[1]-spriteH-bob;
+      ctx.save();
+      ctx.shadowColor='#24324a33';
+      ctx.shadowBlur=14;
+      ctx.shadowOffsetY=8;
+      ctx.drawImage(palCut.canvas,palCut.sx,palCut.sy,palCut.sw,palCut.sh,left,top,spriteW,spriteH);
+      ctx.restore();
+    }
     for(const face of projected){
+      if(!drewBuddy && face.depth<buddyDepth)drawBuddy();
       ctx.beginPath();
       face.points.forEach(([x,y],index)=>index?ctx.lineTo(x,y):ctx.moveTo(x,y));
       ctx.closePath();
       ctx.fillStyle=face.color;
-      ctx.strokeStyle='#2a335066';
-      ctx.lineWidth=.6;
+      ctx.strokeStyle=face.color;
+      ctx.lineWidth=.65;
       ctx.fill();
       ctx.stroke();
     }
+    if(!drewBuddy)drawBuddy();
     roomItems.forEach((item,index)=>{
       const [x,y]=project(item.point);
       const marker=markers[index];
@@ -378,6 +418,15 @@ function mountRoom(){
     });
   }
   function turn(amount){angle+=amount;}
+  const shell=stage.closest('.room-shell');
+  function fullButton(){return document.querySelector('[data-action="fullscreen"]');}
+  function syncFullLabel(){
+    const button=fullButton();
+    if(!button)return;
+    const open=document.fullscreenElement===shell || shell.classList.contains('fill-screen');
+    button.textContent=open?'Exit full screen':'Full screen';
+  }
+  function onFullChange(){syncFullLabel();draw();}
   stage.addEventListener('pointerdown',event=>{
     if(!event.isPrimary || event.button!==0 || event.target.closest('button'))return;
     drag={id:event.pointerId,x:event.clientX};
@@ -400,23 +449,51 @@ function mountRoom(){
   });
   const observer=new ResizeObserver(draw);
   observer.observe(stage);
-  window.addEventListener('deviceorientation',onOrient);
+  const needsAsk=(typeof DeviceOrientationEvent!=='undefined' && typeof DeviceOrientationEvent.requestPermission==='function') || (typeof DeviceMotionEvent!=='undefined' && typeof DeviceMotionEvent.requestPermission==='function');
+  if(!needsAsk){
+    listenForMotion();
+    motionNote('Move this phone and '+chosen().name+' walks. Hold it still and they stay put.');
+  }else motionNote('Tap Use phone motion and allow access. Then move the phone.');
+  document.addEventListener('fullscreenchange',onFullChange);
   roomView={
     turn,
     zoom(amount){zoom=Math.max(.8,Math.min(1.35,zoom+amount));draw();},
-    reset(){angle=defaultAngle;zoom=1;draw();},
+    reset(){angle=defaultAngle;zoom=1;buddy.x=-0.08;buddy.z=0.2;buddy.moving=false;draw();},
     async follow(){
-      const ask=window.DeviceOrientationEvent;
-      if(ask && typeof ask.requestPermission==='function'){
-        const answer=await ask.requestPermission();
-        if(answer!=='granted')return;
+      const pending=[];
+      try{
+        if(typeof DeviceOrientationEvent!=='undefined' && typeof DeviceOrientationEvent.requestPermission==='function')pending.push(DeviceOrientationEvent.requestPermission());
+        if(typeof DeviceMotionEvent!=='undefined' && typeof DeviceMotionEvent.requestPermission==='function')pending.push(DeviceMotionEvent.requestPermission());
+      }catch{motionNote('This phone blocked motion. Allow motion for this site in Settings, then try again.');return;}
+      const answers=await Promise.all(pending.map(ask=>ask.catch(()=>'denied')));
+      if(answers.includes('denied')){motionNote('Motion stays off until you allow it for this site.');return;}
+      listenForMotion();
+      motionNote(needsAsk?'Move the phone and '+chosen().name+' walks.':'Move this phone. Holding still keeps '+chosen().name+' in place.');
+    },
+    async toggleFull(){
+      const open=document.fullscreenElement===shell || shell.classList.contains('fill-screen');
+      if(open){
+        shell.classList.remove('fill-screen');
+        if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});
+        syncFullLabel();
+        return;
       }
-      window.addEventListener('deviceorientation',onOrient);
+      const request=shell.requestFullscreen||shell.webkitRequestFullscreen;
+      try{
+        if(request)await request.call(shell);
+        else shell.classList.add('fill-screen');
+      }catch{
+        shell.classList.add('fill-screen');
+      }
+      syncFullLabel();
     },
     dispose(){
       cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener('deviceorientation',onOrient);
+      window.removeEventListener('devicemotion',onMotion);
+      document.removeEventListener('fullscreenchange',onFullChange);
+      shell.classList.remove('fill-screen');
     }
   };
   selectRoomItem(state.preview);
@@ -428,6 +505,7 @@ function mountRoom(){
 const pages={home,procedure,guide,breath,ground,feelings:checkIn,plan,care,journal,privacy,preview};
 function render(focus=false){
   document.body.classList.toggle('teen',isTeen());
+  document.body.classList.toggle('ar',state.page==='preview');
   for(const mode of ['kids','teen']) document.querySelector('#'+mode).setAttribute('aria-pressed',String(state.mode===mode));
   roomView?.dispose();
   roomView=null;
@@ -436,6 +514,7 @@ function render(focus=false){
     else tab.removeAttribute('aria-current');
   }
   app.innerHTML=pages[state.page]();
+  placeCorner();
   if(state.page==='preview')mountRoom();
   if(focus){
     app.querySelector('h1').focus({preventScroll:true});
@@ -483,6 +562,7 @@ document.addEventListener('click',event=>{
     case 'room-zoom': roomView?.zoom(Number(value)*.15); return;
     case 'room-reset': roomView?.reset(); return;
     case 'motion': roomView?.follow(); return;
+    case 'fullscreen': roomView?.toggleFull(); return;
     case 'feeling': state.feeling=value==='clear'?null:Number(value); break;
     case 'buddy': state.buddy=value; break;
     case 'visibility': state.reveal=!state.reveal; break;
