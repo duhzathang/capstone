@@ -13,7 +13,7 @@ const tiles = {
     ['feelings','☺','How Do I Feel?','Pick a feeling','#eadcfb'],
     ['plan','✓','My Plan','Get ready together','#dceefe'],
     ['care','♡','Caregiver Support','Tips for your grown-up','#ffedcf'],
-    ['preview','⌗','Room Preview','Simulated AR · optional','#e8e0fc']
+    ['preview','⌗','Room Preview','Look around with Buddy','#e8e0fc']
   ],
   teen:[
     ['procedure','♧','About the Blood Draw','What it is and what to expect'],
@@ -23,7 +23,7 @@ const tiles = {
     ['feelings','☺','Feelings Check-In','Put a word to how you feel'],
     ['privacy','♙','Privacy & Control','Choose what stays with you'],
     ['care','♡','Caregiver Support','Ask for the support you want'],
-    ['preview','⌗','Room Preview','Simulated AR · optional']
+    ['preview','⌗','Room Preview','Look around the room']
   ]
 };
 const steps = [
@@ -85,7 +85,12 @@ function guide(){
   return panel('Step-by-Step Guide',companion('guide')+'<div class="steps" aria-label="Choose a step">'+steps.map((step,index)=>'<button data-action="step" data-value="'+index+'" aria-label="Step '+(index+1)+', '+step[1]+'"'+(index===state.step?' aria-current="step"':'')+'>'+(index+1)+'</button>').join('')+'</div><div class="stepcard" aria-live="polite"><span class="stepicon" aria-hidden="true">'+icon+'</span><span class="kicker">Step '+(state.step+1)+' of '+steps.length+'</span><h2>'+title+'</h2><p>'+(isTeen()?teen:kid)+'</p></div>'+actions(state.step>0?action('step','Previous step','outline',state.step-1):'',state.step<steps.length-1?action('step','Next step','primary',state.step+1):go('home','Done','primary')));
 }
 function breath(){
-  return panel(isTeen()?'Coping Tools':'Breathe & Relax',companion('breath')+'<p>Follow the circle if that feels comfortable. You can stop whenever you like.</p><div class="orb" id="orb" role="status">Ready</div><p id="breath-count">Three rounds of gentle breathing.</p>'+actions('<button class="primary" data-action="start" id="start">Start breathing</button><button class="outline" data-action="stop" id="stop" disabled>Stop</button>',isTeen()?go('ground','Try grounding'):''));
+  const pal = chosen();
+  return panel(isTeen()?'Coping Tools':'Breathe & Relax',companion('breath')+'<p>Follow the circle if that feels comfortable. You can stop whenever you like.</p><div class="breath-stage" id="breath-stage"><img class="breath-pal" alt="" src="'+pal.src+'"><div class="orb" id="orb" role="status">Ready</div></div><p id="breath-count">Three rounds of gentle breathing.</p>'+actions('<button class="primary" data-action="start" id="start">Start breathing</button><button class="outline" data-action="stop" id="stop" disabled>Stop</button>',isTeen()?go('ground','Try grounding'):''));
+}
+function setBreath(breathingIn){
+  document.querySelector('#orb')?.classList.toggle('in',breathingIn);
+  document.querySelector('#breath-stage')?.classList.toggle('in',breathingIn);
 }
 function tick(){
   const elapsed = Math.floor((Date.now()-state.breathStarted)/1000);
@@ -93,7 +98,7 @@ function tick(){
   const orb = document.querySelector('#orb');
   const phase = elapsed%8<4?'Breathe in':'Breathe out';
   if(orb.textContent!==phase) orb.textContent = phase;
-  orb.classList.toggle('in',elapsed%8<4);
+  setBreath(elapsed%8<4);
   document.querySelector('#breath-count').textContent = 'Round '+(Math.floor(elapsed/8)+1)+' of 3 · '+(4-elapsed%4)+' seconds';
 }
 function endBreathing(label,message){
@@ -101,7 +106,7 @@ function endBreathing(label,message){
   const orb=document.querySelector('#orb');
   if(!orb || !label)return;
   orb.textContent=label;
-  orb.classList.remove('in');
+  setBreath(false);
   document.querySelector('#breath-count').textContent=message;
   document.querySelector('#start').disabled=false;
   document.querySelector('#stop').disabled=true;
@@ -134,14 +139,14 @@ const roomItems = [
 ];
 function preview(){
   return panel('Explore the blood draw room',
-    companion('preview')+'<p>Drag sideways to look around, or use the rotate buttons. Select a marker to learn about an item.</p>'+
-    '<div class="room-shell"><div class="room" id="room-model" tabindex="0" aria-label="Interactive room model. Use the left and right arrow keys to rotate.">'+
-    '<canvas aria-hidden="true"></canvas><span class="room-label">SIMULATED AR · CAMERA OFF</span>'+
+    companion('preview')+'<p>Move your phone and Buddy moves with you. You can also drag to look around, then select a marker to learn about an item.</p>'+
+    '<div class="room-shell"><div class="room" id="room-model" tabindex="0" aria-label="Room preview. Move your phone or use the arrow keys to look around.">'+
+    '<canvas aria-hidden="true"></canvas>'+
     roomItems.map((item,index)=>'<button class="marker" type="button" data-action="preview" data-value="'+index+'" aria-label="'+item.title+'" aria-pressed="false">+</button>').join('')+
     '</div><div class="room-controls" role="group" aria-label="Room controls">'+
     action('room-turn','Rotate left','outline','-1')+action('room-turn','Rotate right','outline','1')+
     action('room-zoom','Zoom in','outline','1')+action('room-zoom','Zoom out','outline','-1')+
-    action('room-reset','Reset view')+'</div>'+
+    action('room-reset','Reset view')+action('motion','Buddy follows your phone')+'</div>'+
     '<div class="steps room-tabs" role="group" aria-label="Room items">'+
     roomItems.map((item,index)=>action('preview',item.title,'outline',index)).join('')+
     '</div>'+note('<div id="room-info" role="status"></div>')+'</div>');
@@ -153,7 +158,9 @@ function selectRoomItem(index){
   document.querySelector('#room-info').innerHTML='<h2>'+item.title+'</h2><p>'+item.copy+'</p>';
   for(const button of document.querySelectorAll('[data-action="preview"]')){
     const selected=Number(button.dataset.value)===index;
-    button.setAttribute(button.classList.contains('marker')?'aria-pressed':'aria-current',String(selected));
+    if(button.classList.contains('marker')) button.setAttribute('aria-pressed',String(selected));
+    else if(selected) button.setAttribute('aria-current','true');
+    else button.removeAttribute('aria-current');
   }
 }
 
@@ -226,6 +233,15 @@ function mountRoom(){
   }
   const defaultAngle=-.32;
   let angle=defaultAngle, zoom=1, drag=null;
+  const palImg=new Image();
+  let palReady=false;
+  palImg.onload=()=>{palReady=true;draw();};
+  palImg.src=chosen().src;
+  function onOrient(event){
+    if(event.gamma==null)return;
+    angle=defaultAngle+event.gamma*0.018;
+    draw();
+  }
   function draw(){
     const {width,height}=stage.getBoundingClientRect();
     if(!width || !height)return;
@@ -264,8 +280,23 @@ function mountRoom(){
       const [x,y]=project(item.point);
       const marker=markers[index];
       marker.style.left=Math.min(width-22,Math.max(22,x))+'px';
-      marker.style.top=Math.min(height-22,Math.max(50,y-20))+'px';
+      marker.style.top=Math.min(height-22,Math.max(22,y-20))+'px';
     });
+    if(palReady){
+      const [x,y]=project([-0.35,1.15,0.35]);
+      const size=Math.max(54,scale*1.05);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x,y,size*0.34,0,Math.PI*2);
+      ctx.clip();
+      ctx.drawImage(palImg,x-size*0.55,y-size*0.42,size*1.1,size*0.72);
+      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(x,y,size*0.34,0,Math.PI*2);
+      ctx.strokeStyle='#ffffffd0';
+      ctx.lineWidth=3;
+      ctx.stroke();
+    }
   }
   function turn(amount){angle+=amount;draw();}
   stage.addEventListener('pointerdown',event=>{
@@ -290,11 +321,23 @@ function mountRoom(){
   });
   const observer=new ResizeObserver(draw);
   observer.observe(stage);
+  window.addEventListener('deviceorientation',onOrient);
   roomView={
     turn,
     zoom(amount){zoom=Math.max(.8,Math.min(1.35,zoom+amount));draw();},
     reset(){angle=defaultAngle;zoom=1;draw();},
-    dispose(){observer.disconnect();}
+    async follow(){
+      const ask=window.DeviceOrientationEvent;
+      if(ask && typeof ask.requestPermission==='function'){
+        const answer=await ask.requestPermission();
+        if(answer!=='granted')return;
+      }
+      window.addEventListener('deviceorientation',onOrient);
+    },
+    dispose(){
+      observer.disconnect();
+      window.removeEventListener('deviceorientation',onOrient);
+    }
   };
   selectRoomItem(state.preview);
   draw();
@@ -356,6 +399,7 @@ document.addEventListener('click',event=>{
     case 'room-turn': roomView?.turn(Number(value)*.24); return;
     case 'room-zoom': roomView?.zoom(Number(value)*.15); return;
     case 'room-reset': roomView?.reset(); return;
+    case 'motion': roomView?.follow(); return;
     case 'feeling': state.feeling=value==='clear'?null:Number(value); break;
     case 'buddy': state.buddy=value; break;
     case 'visibility': state.reveal=!state.reveal; break;

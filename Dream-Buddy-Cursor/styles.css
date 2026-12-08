@@ -84,15 +84,17 @@ textarea,input[type=text]{display:block;width:100%;margin-top:5px;padding:10px;b
 textarea{min-height:105px;resize:vertical}
 form,.field{margin-top:15px}
 .entry p{white-space:pre-wrap;overflow-wrap:anywhere}
-.orb{display:grid;place-items:center;margin:40px auto;width:124px;height:124px;border-radius:50%;background:radial-gradient(circle at 30% 20%,#e5fbff,#b0a8ed);box-shadow:0 0 0 13px #ede7fc;color:#2e2258;font-weight:750;transition:transform .5s}
+.breath-stage{display:grid;justify-items:center;margin:16px auto 4px}
+.breath-pal{width:112px;height:112px;object-fit:cover;object-position:center 22%;border-radius:50%;transform:scale(.82);transition:transform 4s ease-in-out}
+.breath-stage.in .breath-pal{transform:scale(1.12)}
+.orb{display:grid;place-items:center;margin:10px auto 6px;width:124px;height:124px;border-radius:50%;background:radial-gradient(circle at 30% 20%,#e5fbff,#b0a8ed);box-shadow:0 0 0 13px #ede7fc;color:#2e2258;font-weight:750;transition:transform 4s ease-in-out}
 .orb.in{transform:scale(1.17)}
 details{padding:10px 0;border-bottom:1px solid #e8e7f1}
 summary{cursor:pointer;font-weight:750}
 .room-shell{margin-top:18px}
-.room{position:relative;height:190px;overflow:hidden;border-radius:16px;background:radial-gradient(ellipse at 50% 40%,#eaf4fb,#bbcde4);isolation:isolate;touch-action:pan-y;cursor:grab}
+.room{position:relative;height:250px;overflow:hidden;border-radius:16px;background:radial-gradient(ellipse at 50% 40%,#eaf4fb,#bbcde4);isolation:isolate;touch-action:none;cursor:grab}
 .room.dragging{cursor:grabbing}
 .room canvas{display:block;width:100%;height:100%;pointer-events:none}
-.room-label{position:absolute;top:12px;left:12px;background:#202e4ce9;color:#fff;border-radius:8px;padding:5px 9px;font-size:.75rem;font-weight:750;pointer-events:none}
 .room .marker{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:42px;height:42px;border:2px solid white;border-radius:50%;background:#45327e;color:white;font-size:1.2rem;font-weight:850;box-shadow:0 0 0 5px #ffffff80,0 3px 12px #26325c60;touch-action:manipulation}
 .room .marker[aria-pressed=true]{background:#fff;color:#45327e;border-color:#654ca7}
 .room-controls{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
