@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dream Buddy sticker</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 50% 20%, #f7fbff, #d5e3f0 72%);
+      color: #172a55;
+      font: 16px/1.4 ui-rounded, "Avenir Next", system-ui, sans-serif;
+    }
+    .wrap { text-align: center; padding: 32px 16px; }
+    .cut {
+      display: inline-block;
+      padding: 16px;
+      border: 2px dashed #8aa4c4;
+      border-radius: 46px;
+    }
+    .sticker {
+      width: min(360px, 78vw);
+      padding: 22px;
+      border-radius: 32px;
+      background: #fff;
+      box-shadow: 0 14px 30px #1a274438, 0 1px 0 #fff inset;
+    }
+    .code { position: relative; }
+    .qr { display: block; width: 100%; height: auto; }
+    .mark {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 18%;
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 0 5px #fff;
+      overflow: hidden;
+    }
+    .mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+    }
+    h1 { margin: 18px 0 0; font-size: 1.15rem; letter-spacing: -.03em; }
+    p { margin: 4px 0 0; color: #5c6d8a; font-size: .92rem; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="cut">
+      <div class="sticker">
+        <div class="code">
+          <img class="qr" alt="QR code sticker that opens Dream Buddy" src="assets/sticker-qr.svg">
+          <span class="mark"><img alt="" src="assets/buddy.jpg"></span>
+        </div>
+      </div>
+    </div>
+    <h1>Scan to open Dream Buddy</h1>
+    <p>Use the same Wi-Fi as this computer.</p>
+  </main>
+</body>
+</html>

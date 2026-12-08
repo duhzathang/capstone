@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Dream Buddy</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="phone">
+  <span class="key key-silent" aria-hidden="true"></span>
+  <span class="key key-up" aria-hidden="true"></span>
+  <span class="key key-down" aria-hidden="true"></span>
+  <span class="key key-power" aria-hidden="true"></span>
+  <div class="phone-screen">
+    <div class="status" aria-hidden="true">
+      <span id="clock">9:41</span>
+      <span class="status-glyphs">
+        <svg viewBox="0 0 18 12" width="17" height="12"><rect x="0" y="7" width="3" height="5" rx="0.6" fill="currentColor"/><rect x="5" y="4.5" width="3" height="7.5" rx="0.6" fill="currentColor"/><rect x="10" y="2" width="3" height="10" rx="0.6" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="0.6" fill="currentColor" opacity=".35"/></svg>
+        <svg viewBox="0 0 16 12" width="15" height="12"><path d="M8 9.6a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6ZM3.4 7.2a6.4 6.4 0 0 1 9.2 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M1 4.6a9.8 9.8 0 0 1 14 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 25 12" width="24" height="12"><rect x="0.6" y="0.6" width="20" height="10.8" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="2" y="2" width="15" height="8" rx="1.2" fill="currentColor"/><path d="M22 4.2h1.2c.7 0 1.2.5 1.2 1.2v1.2c0 .7-.5 1.2-1.2 1.2H22V4.2z" fill="currentColor" opacity=".45"/></svg>
+      </span>
+    </div>
+    <div class="island" aria-hidden="true"></div>
+    <header>
+      <div class="bar">
+        <div class="brand"><span aria-hidden="true">✦</span>Dream Buddy</div>
+        <div class="switch" role="group" aria-label="Choose age mode"><button id="kids" type="button" aria-pressed="true">Children</button><button id="teen" type="button" aria-pressed="false">Teen</button></div>
+      </div>
+    </header>
+    <div class="phone-scroll">
+      <main id="app"></main>
+      <footer><span>Dream Buddy · Capstone prototype</span><button class="quiet" type="button" data-go="privacy">Privacy</button></footer>
+    </div>
+    <nav class="tabs" aria-label="Sections">
+      <button type="button" data-go="home" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z" fill="currentColor"/></svg>
+        <span>Home</span>
+      </button>
+      <button type="button" data-go="journal" class="teen-only">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V5m5 14V9m5 10V7m5 12V11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>My Log</span>
+      </button>
+      <button type="button" data-go="preview">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4H4v3M17 4h3v3M7 20H4v-3M17 20h3v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>AR</span>
+      </button>
+      <button type="button" data-go="feelings" class="kid-only">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2" fill="currentColor"/><path d="M5 19.2c1.4-3 3.8-4.5 7-4.5s5.6 1.5 7 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>Me</span>
+      </button>
+      <button type="button" data-go="privacy" class="teen-only">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2" fill="currentColor"/><path d="M5 19.2c1.4-3 3.8-4.5 7-4.5s5.6 1.5 7 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>Me</span>
+      </button>
+    </nav>
+    <div class="home-indicator" aria-hidden="true"><span></span></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
