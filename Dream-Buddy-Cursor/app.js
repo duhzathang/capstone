@@ -64,10 +64,39 @@ function palFace(id){
   const pal = buddies.find(item => item.id===id);
   return '<img class="pal-photo" alt="" src="'+pal.src+'">';
 }
+function fullBody(pal){
+  const ears={
+    buddy:'<ellipse cx="18" cy="30" rx="11" ry="15" fill="#8d5a3c"/><ellipse cx="62" cy="30" rx="11" ry="15" fill="#8d5a3c"/>',
+    pip:'<ellipse cx="24" cy="14" rx="7" ry="20" fill="#f7c3d0" stroke="#e7a0b4" stroke-width="1"/><ellipse cx="56" cy="14" rx="7" ry="20" fill="#f7c3d0" stroke="#e7a0b4" stroke-width="1"/>',
+    mochi:'<circle cx="16" cy="32" r="12" fill="#c4896a"/><circle cx="64" cy="32" r="12" fill="#c4896a"/>',
+    nori:'<polygon points="14,38 8,10 30,28" fill="#e0b07a"/><polygon points="66,38 72,10 50,28" fill="#e0b07a"/>'
+  }[pal.id]||'';
+  const goggles=pal.id==='buddy'
+    ? '<rect x="20" y="28" width="40" height="11" rx="5" fill="#c9844a"/><circle cx="30" cy="33" r="7" fill="#9fd8f2" stroke="#5c4030" stroke-width="2"/><circle cx="50" cy="33" r="7" fill="#9fd8f2" stroke="#5c4030" stroke-width="2"/>'
+    : '';
+  return '<svg class="body" viewBox="0 0 80 132" aria-hidden="true">'+
+    '<ellipse cx="28" cy="120" rx="9" ry="5" fill="#f3d2b8"/><ellipse cx="52" cy="120" rx="9" ry="5" fill="#f3d2b8"/>'+
+    '<rect x="22" y="78" width="12" height="40" rx="6" fill="#ffe9d6" stroke="#2a3350" stroke-width="1.4"/>'+
+    '<rect x="46" y="78" width="12" height="40" rx="6" fill="#ffe9d6" stroke="#2a3350" stroke-width="1.4"/>'+
+    '<rect x="8" y="64" width="12" height="26" rx="6" fill="#ffe9d6" stroke="#2a3350" stroke-width="1.4"/>'+
+    '<rect x="60" y="48" width="12" height="28" rx="6" fill="#ffe9d6" stroke="#2a3350" stroke-width="1.4"/>'+
+    '<rect x="16" y="56" width="48" height="34" rx="16" fill="#fff6ee" stroke="#2a3350" stroke-width="1.6"/>'+
+    '<path d="M18 62c8 12 36 12 44 0 1 16-8 24-22 24S17 78 18 62z" fill="#5eb4e0" stroke="#2a3350" stroke-width="1.2"/>'+
+    '<polygon points="40,68 47,84 40,78 33,84" fill="#ffd15c" stroke="#c4841a" stroke-width="1.2"/>'+
+    ears+
+    '<circle cx="40" cy="40" r="22" fill="#fff6ee" stroke="#2a3350" stroke-width="1.6"/>'+
+    goggles+
+    '<circle cx="32" cy="44" r="3.1" fill="#241c16"/><circle cx="33" cy="43" r="1" fill="#fff"/>'+
+    '<circle cx="48" cy="44" r="3.1" fill="#241c16"/><circle cx="49" cy="43" r="1" fill="#fff"/>'+
+    '<ellipse cx="40" cy="51" rx="4" ry="3" fill="#5c4030"/>'+
+    '<path d="M33 55c4 5 10 5 14 0" fill="none" stroke="#e07a7a" stroke-width="2" stroke-linecap="round"/>'+
+    '<circle cx="25" cy="50" r="3.2" fill="#ffb7c0"/><circle cx="55" cy="50" r="3.2" fill="#ffb7c0"/>'+
+    '</svg>';
+}
 function companion(page){
   if(isTeen()) return '';
   const pal = chosen();
-  return '<div class="companion"><span class="pop pal pal-'+pal.id+'">'+palFace(pal.id)+'</span><p><strong>'+pal.name+'</strong> '+buddyLines[page]+'</p></div>';
+  return '<div class="companion"><span class="pop stand">'+fullBody(pal)+'</span><p><strong>'+pal.name+'</strong> '+buddyLines[page]+'</p></div>';
 }
 function home(){
   const pal = chosen();
@@ -86,7 +115,7 @@ function guide(){
 }
 function breath(){
   const pal = chosen();
-  return panel(isTeen()?'Coping Tools':'Breathe & Relax',companion('breath')+'<p>Follow the circle if that feels comfortable. You can stop whenever you like.</p><div class="breath-stage" id="breath-stage"><img class="breath-pal" alt="" src="'+pal.src+'"><div class="orb" id="orb" role="status">Ready</div></div><p id="breath-count">Three rounds of gentle breathing.</p>'+actions('<button class="primary" data-action="start" id="start">Start breathing</button><button class="outline" data-action="stop" id="stop" disabled>Stop</button>',isTeen()?go('ground','Try grounding'):''));
+  return panel(isTeen()?'Coping Tools':'Breathe & Relax',companion('breath')+'<p>Follow the circle if that feels comfortable. You can stop whenever you like.</p><div class="breath-stage" id="breath-stage"><div class="breath-pal">'+fullBody(pal)+'</div><div class="orb" id="orb" role="status">Ready</div></div><p id="breath-count">Three rounds of gentle breathing.</p>'+actions('<button class="primary" data-action="start" id="start">Start breathing</button><button class="outline" data-action="stop" id="stop" disabled>Stop</button>',isTeen()?go('ground','Try grounding'):''));
 }
 function setBreath(breathingIn){
   document.querySelector('#orb')?.classList.toggle('in',breathingIn);
@@ -139,7 +168,7 @@ const roomItems = [
 ];
 function preview(){
   return panel('Explore the blood draw room',
-    companion('preview')+'<p>Move your phone and Buddy moves with you. You can also drag to look around, then select a marker to learn about an item.</p>'+
+    companion('preview')+'<p>'+chosen().name+' walks around the room in 3D. Move your phone and the view follows. You can also drag to look around, then select a marker to learn about an item.</p>'+
     '<div class="room-shell"><div class="room" id="room-model" tabindex="0" aria-label="Room preview. Move your phone or use the arrow keys to look around.">'+
     '<canvas aria-hidden="true"></canvas>'+
     roomItems.map((item,index)=>'<button class="marker" type="button" data-action="preview" data-value="'+index+'" aria-label="'+item.title+'" aria-pressed="false">+</button>').join('')+
@@ -221,6 +250,76 @@ function makeRoom(){
 }
 const modelFaces=makeRoom();
 let roomView=null;
+function buddyFaces(now){
+  const faces=[];
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const t=reduce?0:now/1000;
+  const path=t*0.85;
+  const step=Math.sin(t*6.4);
+  const bob=reduce?0:Math.abs(Math.cos(t*6.4))*0.04;
+  const px=0.32+Math.cos(path)*0.36;
+  const pz=0.1+Math.sin(path)*0.28;
+  const u=1.7;
+  const yaw=Math.atan2(-Math.sin(path), Math.cos(path));
+  const cream=[255,236,220], brown=[141,90,60], scarf=[94,180,224], star=[255,209,92];
+  const nose=[92,64,48], dark=[36,28,22], blush=[255,170,180], lens=[159,216,242];
+  function world(p){
+    const c=Math.cos(yaw), s=Math.sin(yaw);
+    return [px+p[0]*c-p[2]*s, p[1]+bob, pz+p[0]*s+p[2]*c];
+  }
+  function spinX(p, angle){
+    const c=Math.cos(angle), s=Math.sin(angle);
+    return [p[0], p[1]*c-p[2]*s, p[1]*s+p[2]*c];
+  }
+  function box(w,h,d,color,toLocal){
+    const hw=w/2, hh=h/2, hd=d/2;
+    const pts=[[-hw,-hh,-hd],[hw,-hh,-hd],[hw,-hh,hd],[-hw,-hh,hd],[-hw,hh,-hd],[hw,hh,-hd],[hw,hh,hd],[-hw,hh,hd]]
+      .map(point=>world(toLocal(point)));
+    const sides=[[0,1,2,3],[4,7,6,5],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]];
+    const lighting=[.72,1.08,.8,.92,1,.84];
+    sides.forEach((side,index)=>{
+      faces.push({points:side.map(i=>pts[i]), color:'rgb('+color.map(value=>Math.min(255,Math.round(value*lighting[index]))).join(',')+')'});
+    });
+  }
+  const at=(x,y,z)=>point=>[point[0]+x, point[1]+y, point[2]+z];
+  function limb(x,y,z,w,h,d,color,angle){
+    box(w,h,d,color,point=>{
+      const hung=[point[0], point[1]-h/2, point[2]];
+      const swung=spinX(hung, angle);
+      return [swung[0]+x, swung[1]+y, swung[2]+z];
+    });
+  }
+  limb(-0.11*u,0.46*u,0,0.13*u,0.38*u,0.13*u,cream,step*0.55);
+  limb(0.11*u,0.46*u,0,0.13*u,0.38*u,0.13*u,cream,-step*0.55);
+  limb(-0.24*u,0.78*u,0,0.1*u,0.28*u,0.1*u,cream,-step*0.45);
+  limb(0.24*u,0.86*u,0,0.1*u,0.3*u,0.1*u,cream,step*0.45-0.35);
+  box(0.42*u,0.36*u,0.28*u,cream,at(0,0.64*u,0));
+  box(0.34*u,0.12*u,0.3*u,scarf,at(0,0.78*u,0.02*u));
+  box(0.12*u,0.12*u,0.06*u,star,at(0.02*u,0.7*u,0.16*u));
+  box(0.34*u,0.32*u,0.3*u,cream,at(0,1.08*u,0));
+  const kind=chosen().id;
+  if(kind==='pip'){
+    box(0.08*u,0.34*u,0.08*u,blush,at(-0.12*u,1.32*u,0));
+    box(0.08*u,0.34*u,0.08*u,blush,at(0.12*u,1.32*u,0));
+  }else if(kind==='nori'){
+    box(0.1*u,0.16*u,0.08*u,brown,at(-0.16*u,1.28*u,0));
+    box(0.1*u,0.16*u,0.08*u,brown,at(0.16*u,1.28*u,0));
+  }else if(kind==='mochi'){
+    box(0.14*u,0.14*u,0.1*u,brown,at(-0.18*u,1.16*u,0));
+    box(0.14*u,0.14*u,0.1*u,brown,at(0.18*u,1.16*u,0));
+  }else{
+    box(0.12*u,0.2*u,0.08*u,brown,at(-0.2*u,1.02*u,0));
+    box(0.12*u,0.2*u,0.08*u,brown,at(0.2*u,1.02*u,0));
+    box(0.12*u,0.08*u,0.04*u,lens,at(-0.08*u,1.22*u,0.14*u));
+    box(0.12*u,0.08*u,0.04*u,lens,at(0.08*u,1.22*u,0.14*u));
+    box(0.28*u,0.05*u,0.05*u,brown,at(0,1.22*u,0.12*u));
+  }
+  box(0.06*u,0.06*u,0.04*u,dark,at(-0.07*u,1.08*u,0.15*u));
+  box(0.06*u,0.06*u,0.04*u,dark,at(0.07*u,1.08*u,0.15*u));
+  box(0.08*u,0.06*u,0.06*u,nose,at(0,1.0*u,0.16*u));
+  box(0.08*u,0.16*u,0.08*u,cream,at(0,0.7*u,-0.2*u));
+  return faces;
+}
 function mountRoom(){
   const stage=document.querySelector('#room-model');
   const canvas=stage.querySelector('canvas');
@@ -232,17 +331,12 @@ function mountRoom(){
     return;
   }
   const defaultAngle=-.32;
-  let angle=defaultAngle, zoom=1, drag=null;
-  const palImg=new Image();
-  let palReady=false;
-  palImg.onload=()=>{palReady=true;draw();};
-  palImg.src=chosen().src;
+  let angle=defaultAngle, zoom=1, drag=null, frame=0;
   function onOrient(event){
     if(event.gamma==null)return;
     angle=defaultAngle+event.gamma*0.018;
-    draw();
   }
-  function draw(){
+  function draw(now){
     const {width,height}=stage.getBoundingClientRect();
     if(!width || !height)return;
     const density=Math.min(window.devicePixelRatio||1,2);
@@ -256,23 +350,23 @@ function mountRoom(){
       const depth=x*sine+z*cosine;
       const distance=11-depth*.85-y*.53;
       const perspective=11/distance;
-      return [width*.5+horizontal*scale*perspective,height*.58+(depth*.53-y*.85)*scale*perspective,distance];
+      return [width*.5+horizontal*scale*perspective,height*.62+(depth*.53-y*.85)*scale*perspective,distance];
     }
-    const projected=modelFaces.map(face=>{
+    const projected=modelFaces.concat(buddyFaces(now||performance.now())).map(face=>{
       const points=face.points.map(project);
       return {points,color:face.color,depth:points.reduce((sum,p)=>sum+p[2],0)/points.length};
     }).sort((first,second)=>second.depth-first.depth);
     ctx.fillStyle='#43597726';
     ctx.beginPath();
-    ctx.ellipse(width*.5,height*.72,Math.min(width*.43,scale*2.6),scale*.63,0,0,Math.PI*2);
+    ctx.ellipse(width*.5,height*.78,Math.min(width*.43,scale*2.6),scale*.63,0,0,Math.PI*2);
     ctx.fill();
     for(const face of projected){
       ctx.beginPath();
       face.points.forEach(([x,y],index)=>index?ctx.lineTo(x,y):ctx.moveTo(x,y));
       ctx.closePath();
       ctx.fillStyle=face.color;
-      ctx.strokeStyle=face.color;
-      ctx.lineWidth=.65;
+      ctx.strokeStyle='#2a335066';
+      ctx.lineWidth=.6;
       ctx.fill();
       ctx.stroke();
     }
@@ -282,23 +376,8 @@ function mountRoom(){
       marker.style.left=Math.min(width-22,Math.max(22,x))+'px';
       marker.style.top=Math.min(height-22,Math.max(22,y-20))+'px';
     });
-    if(palReady){
-      const [x,y]=project([-0.35,1.15,0.35]);
-      const size=Math.max(54,scale*1.05);
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(x,y,size*0.34,0,Math.PI*2);
-      ctx.clip();
-      ctx.drawImage(palImg,x-size*0.55,y-size*0.42,size*1.1,size*0.72);
-      ctx.restore();
-      ctx.beginPath();
-      ctx.arc(x,y,size*0.34,0,Math.PI*2);
-      ctx.strokeStyle='#ffffffd0';
-      ctx.lineWidth=3;
-      ctx.stroke();
-    }
   }
-  function turn(amount){angle+=amount;draw();}
+  function turn(amount){angle+=amount;}
   stage.addEventListener('pointerdown',event=>{
     if(!event.isPrimary || event.button!==0 || event.target.closest('button'))return;
     drag={id:event.pointerId,x:event.clientX};
@@ -335,12 +414,16 @@ function mountRoom(){
       window.addEventListener('deviceorientation',onOrient);
     },
     dispose(){
+      cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener('deviceorientation',onOrient);
     }
   };
   selectRoomItem(state.preview);
-  draw();
+  (function loop(now){
+    draw(now);
+    frame=requestAnimationFrame(loop);
+  })(performance.now());
 }
 const pages={home,procedure,guide,breath,ground,feelings:checkIn,plan,care,journal,privacy,preview};
 function render(focus=false){
