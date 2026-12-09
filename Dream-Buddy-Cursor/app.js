@@ -143,9 +143,9 @@ function privacy(){
   return panel('Privacy & Control','<p>This is a quiet place to practice, so please use imagined details. A made-up worry or a pretend name is enough. Nothing you write should be a real name, a real date, or private medical information.</p><p>Your journal, the feeling you choose, and your checklist stay on this screen. They are cleared when you refresh or close the page, and Dream Buddy never sends them anywhere else.</p>'+note('<h2>You choose what is seen</h2><p>Journal entries remain hidden when you leave the journal. If you want someone you trust to read one, you can reveal it on your own screen. That choice is yours alone.</p>')+actions(isTeen()?go('journal','Open journal'):'',action('reset','Clear my notes'))+(state.confirming?note('<p role="status">Clear your journal entries, the feeling you chose, and both checklists? This cannot be undone.</p>'+actions(action('confirm-reset','Clear my notes','primary'),action('cancel-reset','Keep them'))):''));
 }
 const roomItems = [
-  {title:'Blood draw chair', copy:'This is where you may sit with your arm supported. You can ask where your support person can stand or sit.', point:[-0.95,1.47,0.0]},
-  {title:'Sample tubes', copy:'These small capped tubes hold the sample that goes to the lab.', point:[1.63,1.3,-0.55]},
-  {title:'Gauze and bandage', copy:'Staff may use gauze and a bandage to cover the spot after the blood draw.', point:[1.42,1.02,0.3]}
+  {title:'Blood draw chair', copy:'This is where you may sit with your arm supported. You can ask where your support person can stand or sit.', point:[-1.5,1.47,0.0]},
+  {title:'Sample tubes', copy:'These small capped tubes hold the sample that goes to the lab.', point:[2.53,1.3,-0.55]},
+  {title:'Gauze and bandage', copy:'Staff may use gauze and a bandage to cover the spot after the blood draw.', point:[2.32,1.02,0.3]}
 ];
 function preview(){
   return panel('Explore the blood draw room',
@@ -188,39 +188,45 @@ function makeRoom(){
     }
   }
   const navy=[69,96,126], teal=[87,157,174], steel=[152,169,186], white=[235,240,244];
-  // The tiled platform grounds the furniture while the model rotates.
-  block(-2.7,-.17,-2,5.4,.17,4,[142,170,194]);
-  for(let x=0;x<9;x++){
-    for(let z=0;z<7;z++){
-      block(-2.68+x*.596,0,-1.98+z*.566,.582,.025,.55,(x+z)%2?[188,211,226]:[208,227,238]);
+  const chairShift=-0.55, cartShift=0.9;
+  function tile(x,z,size,dark){
+    const y=0.02;
+    floorFaces.push({points:[[x,y,z],[x+size,y,z],[x+size,y,z+size],[x,y,z+size]],dark});
+  }
+  const tileSize=0.5, tileGap=0.05, tileStep=tileSize+tileGap;
+  for(let x=0;x<40;x++){
+    for(let z=0;z<40;z++){
+      tile(-10+x*tileStep,-10+z*tileStep,tileSize,(x+z)%2===1);
     }
   }
+  function chair(x,y,z,width,height,depth,color){block(x+chairShift,y,z,width,height,depth,color);}
+  function cart(x,y,z,width,height,depth,color){block(x+cartShift,y,z,width,height,depth,color);}
   // Chair base, seat, back, foot support and padded armrests.
-  block(-1.63,.025,-.64,1.24,.12,1.75,navy);
-  block(-1.2,.145,-.31,.38,.52,.67,steel);
-  block(-1.6,.64,-.56,1.17,.24,1.03,teal);
-  block(-1.59,.82,-.62,1.15,.87,.25,teal);
-  block(-1.49,1.65,-.62,.95,.16,.24,[105,177,185]);
-  block(-1.49,.26,.46,.94,.12,.34,navy);
+  chair(-1.63,.025,-.64,1.24,.12,1.75,navy);
+  chair(-1.2,.145,-.31,.38,.52,.67,steel);
+  chair(-1.6,.64,-.56,1.17,.24,1.03,teal);
+  chair(-1.59,.82,-.62,1.15,.87,.25,teal);
+  chair(-1.49,1.65,-.62,.95,.16,.24,[105,177,185]);
+  chair(-1.49,.26,.46,.94,.12,.34,navy);
   for(const x of [-1.66,-.57]){
-    block(x,.82,.12,.12,.23,.12,steel);
-    block(x-.08,1.05,-.31,.29,.105,.69,navy);
+    chair(x,.82,.12,.12,.23,.12,steel);
+    chair(x-.08,1.05,-.31,.29,.105,.69,navy);
   }
   // Rolling cart, tube rack and gauze tray.
   for(const x of [1.07,2.03])for(const z of [-.83,.46]){
-    block(x,.025,z,.12,.13,.12,navy);
-    block(x,.15,z,.09,.79,.09,steel);
+    cart(x,.025,z,.12,.13,.12,navy);
+    cart(x,.15,z,.09,.79,.09,steel);
   }
-  block(1.03,.38,-.89,1.15,.07,1.43,steel);
-  block(1.0,.89,-.91,1.22,.12,1.47,white);
-  block(1.22,1.01,-.72,.8,.12,.34,[141,165,185]);
+  cart(1.03,.38,-.89,1.15,.07,1.43,steel);
+  cart(1.0,.89,-.91,1.22,.12,1.47,white);
+  cart(1.22,1.01,-.72,.8,.12,.34,[141,165,185]);
   for(const [i,cap] of [[0,[143,107,191]],[1,[106,158,186]],[2,[202,135,136]]]){
-    block(1.31+i*.2,1.13,-.62,.102,.19,.11,[221,227,242]);
-    block(1.30+i*.2,1.32,-.63,.122,.067,.13,cap);
+    cart(1.31+i*.2,1.13,-.62,.102,.19,.11,[221,227,242]);
+    cart(1.30+i*.2,1.32,-.63,.122,.067,.13,cap);
   }
-  block(1.18,1.01,-.04,.79,.05,.46,[162,191,210]);
-  block(1.25,1.06,.05,.32,.073,.26,white);
-  block(1.65,1.06,.08,.23,.04,.27,[212,174,140]);
+  cart(1.18,1.01,-.04,.79,.05,.46,[162,191,210]);
+  cart(1.25,1.06,.05,.32,.073,.26,white);
+  cart(1.65,1.06,.08,.23,.04,.27,[212,174,140]);
   // Low cabinet with drawers and a window-height screen at the back.
   block(-2.24,.025,-1.77,1.64,.74,.59,[172,195,212]);
   block(-2.29,.76,-1.81,1.74,.1,.65,white);
@@ -231,7 +237,18 @@ function makeRoom(){
   block(.18,1.41,-1.255,.66,.36,.025,[132,198,201]);
   return faces;
 }
+const floorFaces=[];
 const modelFaces=makeRoom();
+const roomObstacles=[
+  {minX:-2.65,maxX:0.08,minZ:-1.05,maxZ:1.55},
+  {minX:0.46,maxX:3.11,minZ:-1.3,maxZ:1.05},
+  {minX:-2.4,maxX:-0.2,minZ:-1.95,maxZ:-0.55},
+  {minX:-0.15,maxX:1.25,minZ:-1.85,maxZ:-0.45}
+];
+function buddyBlocked(x,z){
+  if(x<-2.15||x>2.2||z<-1.5||z>1.55)return true;
+  return roomObstacles.some(box=>x>box.minX&&x<box.maxX&&z>box.minZ&&z<box.maxZ);
+}
 let roomView=null;
 function cutOutCharacter(img){
   const canvas=document.createElement('canvas');
@@ -293,21 +310,21 @@ function mountRoom(){
   }
   const defaultAngle=-.32;
   let angle=defaultAngle, zoom=1, drag=null, frame=0;
-  const buddy={x:-0.08,z:0.2,phase:0,moving:false};
-  let lastMove=0, orientSample=null, usesRotation=false, heardMotion=false;
+  const buddy={x:0.3,z:0.22,phase:0,moving:false};
+  let lastMove=0, heardMotion=false, lastFrame=performance.now();
+  const sensor={gamma:null,beta:0,spin:null,spinAt:0,lastG:null,lastB:0,lastT:0};
   const palImg=new Image();
   let palReady=false, palCut=null;
   palImg.onload=()=>{palCut=cutOutCharacter(palImg);palReady=true;draw();};
   palImg.src=chosen().body;
-  function clampBuddy(){
-    buddy.x=Math.max(-0.55,Math.min(1.05,buddy.x));
-    buddy.z=Math.max(-0.7,Math.min(0.85,buddy.z));
-  }
   function walkBy(dx,dz){
     if(Math.hypot(dx,dz)<0.0004)return;
-    buddy.x+=dx;
-    buddy.z+=dz;
-    clampBuddy();
+    const nextX=buddy.x+dx, nextZ=buddy.z+dz;
+    let moved=false;
+    if(!buddyBlocked(nextX,nextZ)){buddy.x=nextX;buddy.z=nextZ;moved=true;}
+    else if(!buddyBlocked(nextX,buddy.z)){buddy.x=nextX;moved=true;}
+    else if(!buddyBlocked(buddy.x,nextZ)){buddy.z=nextZ;moved=true;}
+    if(!moved)return;
     buddy.phase+=Math.hypot(dx,dz)*18;
     buddy.moving=true;
     lastMove=performance.now();
@@ -319,38 +336,52 @@ function mountRoom(){
   function listenForMotion(){
     window.removeEventListener('deviceorientation',onOrient);
     window.removeEventListener('devicemotion',onMotion);
-    window.addEventListener('deviceorientation',onOrient);
-    window.addEventListener('devicemotion',onMotion);
+    window.addEventListener('deviceorientation',onOrient,{passive:true});
+    window.addEventListener('devicemotion',onMotion,{passive:true});
   }
   function stepFromPhone(side,forward){
     const c=Math.cos(angle), s=Math.sin(angle);
     walkBy(side*c+forward*s, side*s-forward*c);
   }
+  function noteMotion(){
+    if(heardMotion)return;
+    heardMotion=true;
+    motionNote(chosen().name+' is using this phone’s motion. Hold still and they stay put.');
+  }
   function onOrient(event){
     if(event.gamma==null)return;
-    if(!heardMotion){heardMotion=true;motionNote(chosen().name+' is using this phone’s motion. Hold still and they stay put.');}
-    angle=defaultAngle+event.gamma*0.012;
-    if(usesRotation)return;
-    const now=performance.now();
-    if(!orientSample){orientSample={g:event.gamma,b:event.beta||0,t:now};return;}
-    const dt=now-orientSample.t;
-    if(dt<80)return;
-    const dg=event.gamma-orientSample.g, db=(event.beta||0)-orientSample.b;
-    orientSample={g:event.gamma,b:event.beta||0,t:now};
-    const rate=Math.hypot(dg,db)/dt*1000;
-    if(rate<18)return;
-    const gain=0.01;
-    stepFromPhone(-dg*gain, db*gain);
+    sensor.gamma=event.gamma;
+    sensor.beta=event.beta||0;
+    noteMotion();
   }
   function onMotion(event){
     const spin=event.rotationRate;
     if(!spin || (spin.beta==null && spin.gamma==null))return;
-    usesRotation=true;
-    if(!heardMotion){heardMotion=true;motionNote(chosen().name+' is using this phone’s motion. Hold still and they stay put.');}
-    const beta=spin.beta||0, gamma=spin.gamma||0;
-    if(Math.hypot(spin.alpha||0,beta,gamma)<22)return;
-    const gain=0.00018;
-    stepFromPhone(-gamma*gain, beta*gain);
+    sensor.spin={a:spin.alpha||0,b:spin.beta||0,g:spin.gamma||0};
+    sensor.spinAt=performance.now();
+    noteMotion();
+  }
+  function applyPhone(now){
+    const dt=Math.min(0.05,Math.max(0,(now-lastFrame)/1000));
+    lastFrame=now;
+    if(sensor.gamma!=null)angle=defaultAngle+sensor.gamma*0.012;
+    const spin=sensor.spin && now-sensor.spinAt<100 ? sensor.spin : null;
+    if(spin){
+      if(Math.hypot(spin.a,spin.b,spin.g)<22)return;
+      const gain=0.011*dt;
+      stepFromPhone(-spin.g*gain, spin.b*gain);
+      return;
+    }
+    if(sensor.gamma==null)return;
+    if(sensor.lastG==null){sensor.lastG=sensor.gamma;sensor.lastB=sensor.beta;sensor.lastT=now;return;}
+    const elapsed=(now-sensor.lastT)/1000;
+    sensor.lastT=now;
+    if(elapsed<=0)return;
+    const dg=sensor.gamma-sensor.lastG, db=sensor.beta-sensor.lastB;
+    sensor.lastG=sensor.gamma;
+    sensor.lastB=sensor.beta;
+    if(Math.hypot(dg,db)/elapsed<18)return;
+    stepFromPhone(-dg*0.01, db*0.01);
   }
   function draw(now){
     if(now-lastMove>220)buddy.moving=false;
@@ -361,42 +392,59 @@ function mountRoom(){
     if(canvas.width!==nextW || canvas.height!==nextH){canvas.width=nextW;canvas.height=nextH;}
     ctx.setTransform(density,0,0,density,0,0);
     ctx.clearRect(0,0,width,height);
-    const scale=Math.min(width/6.3,height/4.3)*zoom;
+    const viewing=stage.closest('.room-shell');
+    const full=viewing.classList.contains('fill-screen')||document.fullscreenElement===viewing;
+    const scale=Math.min(width/(full?4.5:5.6),height/(full?6:7.5))*zoom;
+    const horizon=height*(full?0.14:0.07);
     const cosine=Math.cos(angle), sine=Math.sin(angle);
     function project([x,y,z]){
       const horizontal=x*cosine-z*sine;
-      const depth=x*sine+z*cosine;
+      const depth=x*sine+z*cosine+3.2;
       const distance=11-depth*.85-y*.53;
+      if(distance<0.45)return null;
       const perspective=11/distance;
-      return [width*.5+horizontal*scale*perspective,height*.62+(depth*.53-y*.85)*scale*perspective,distance];
+      return [width*.5+horizontal*scale*perspective,horizon+(depth*.53-y*.85)*scale*perspective,distance];
     }
+    let darkPen=false, lightPen=false;
+    const darkPath=new Path2D(), lightPath=new Path2D();
+    for(const face of floorFaces){
+      const points=face.points.map(project);
+      if(points.some(point=>!point))continue;
+      let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+      for(const [x,y] of points){
+        if(x<minX)minX=x; if(x>maxX)maxX=x; if(y<minY)minY=y; if(y>maxY)maxY=y;
+      }
+      if(maxX<0||minX>width||maxY<0||minY>height)continue;
+      const path=face.dark?darkPath:lightPath;
+      if(face.dark)darkPen=true; else lightPen=true;
+      points.forEach(([x,y],index)=>index?path.lineTo(x,y):path.moveTo(x,y));
+      path.closePath();
+    }
+    if(lightPen){ctx.fillStyle='#d7e7f2';ctx.fill(lightPath);}
+    if(darkPen){ctx.fillStyle='#8eb4cc';ctx.fill(darkPath);}
     const feet=project([buddy.x,0.02,buddy.z]);
     const head=project([buddy.x,1.75,buddy.z]);
-    const buddyDepth=(feet[2]+head[2])/2;
+    const buddyDepth=feet&&head?(feet[2]+head[2])/2:0;
     const projected=modelFaces.map(face=>{
       const points=face.points.map(project);
-      return {points,color:face.color,depth:points.reduce((sum,p)=>sum+p[2],0)/points.length};
-    }).sort((first,second)=>second.depth-first.depth);
-    ctx.fillStyle='#43597726';
-    ctx.beginPath();
-    ctx.ellipse(width*.5,height*.78,Math.min(width*.43,scale*2.6),scale*.63,0,0,Math.PI*2);
-    ctx.fill();
+      if(points.some(point=>!point))return null;
+      return {points,color:face.color,plain:face.plain,depth:points.reduce((sum,p)=>sum+p[2],0)/points.length};
+    }).filter(Boolean).sort((first,second)=>second.depth-first.depth);
     let drewBuddy=false;
     function drawBuddy(){
       drewBuddy=true;
-      if(!palReady)return;
+      if(!palReady||!feet||!head)return;
       const bob=buddy.moving?Math.abs(Math.sin(buddy.phase))*6:0;
       const aspect=palCut.sw/palCut.sh;
       const spriteH=Math.abs(feet[1]-head[1]);
       const spriteW=spriteH*aspect;
       const left=feet[0]-spriteW*0.48;
       const top=feet[1]-spriteH-bob;
-      ctx.save();
-      ctx.shadowColor='#24324a33';
-      ctx.shadowBlur=14;
-      ctx.shadowOffsetY=8;
+      ctx.fillStyle='#24324a22';
+      ctx.beginPath();
+      ctx.ellipse(feet[0],feet[1]-1,spriteW*0.26,Math.max(3,spriteW*0.07),0,0,Math.PI*2);
+      ctx.fill();
       ctx.drawImage(palCut.canvas,palCut.sx,palCut.sy,palCut.sw,palCut.sh,left,top,spriteW,spriteH);
-      ctx.restore();
     }
     for(const face of projected){
       if(!drewBuddy && face.depth<buddyDepth)drawBuddy();
@@ -404,14 +452,18 @@ function mountRoom(){
       face.points.forEach(([x,y],index)=>index?ctx.lineTo(x,y):ctx.moveTo(x,y));
       ctx.closePath();
       ctx.fillStyle=face.color;
-      ctx.strokeStyle=face.color;
-      ctx.lineWidth=.65;
       ctx.fill();
-      ctx.stroke();
+      if(!face.plain){
+        ctx.strokeStyle=face.color;
+        ctx.lineWidth=.65;
+        ctx.stroke();
+      }
     }
     if(!drewBuddy)drawBuddy();
     roomItems.forEach((item,index)=>{
-      const [x,y]=project(item.point);
+      const point=project(item.point);
+      if(!point)return;
+      const [x,y]=point;
       const marker=markers[index];
       marker.style.left=Math.min(width-22,Math.max(22,x))+'px';
       marker.style.top=Math.min(height-22,Math.max(22,y-20))+'px';
@@ -458,7 +510,7 @@ function mountRoom(){
   roomView={
     turn,
     zoom(amount){zoom=Math.max(.8,Math.min(1.35,zoom+amount));draw();},
-    reset(){angle=defaultAngle;zoom=1;buddy.x=-0.08;buddy.z=0.2;buddy.moving=false;draw();},
+    reset(){angle=defaultAngle;zoom=1;buddy.x=0.3;buddy.z=0.22;buddy.moving=false;draw();},
     async follow(){
       const pending=[];
       try{
@@ -498,6 +550,7 @@ function mountRoom(){
   };
   selectRoomItem(state.preview);
   (function loop(now){
+    applyPhone(now);
     draw(now);
     frame=requestAnimationFrame(loop);
   })(performance.now());
