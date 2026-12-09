@@ -149,8 +149,8 @@ const roomItems = [
 ];
 function preview(){
   return panel('Explore the blood draw room',
-    companion('preview')+'<p>Tap Use phone motion, then move the phone and '+chosen().name+' walks. Hold it still and '+chosen().name+' stays put. Drag only looks around.</p>'+
-    '<div class="room-shell"><div class="room" id="room-model" tabindex="0" aria-label="Room preview. Move your phone and '+chosen().name+' walks. Drag to look around.">'+
+    companion('preview')+'<p>Tap Use phone motion, then move the phone and '+chosen().name+' walks. Hold it still and '+chosen().name+' stays put. Drag to look left, right, up, and down.</p>'+
+    '<div class="room-shell"><div class="room" id="room-model" tabindex="0" aria-label="Room preview. Move your phone and '+chosen().name+' walks. Drag to look left, right, up, and down.">'+
     '<canvas aria-hidden="true"></canvas>'+
     roomItems.map((item,index)=>'<button class="marker" type="button" data-action="preview" data-value="'+index+'" aria-label="'+item.title+'" aria-pressed="false">+</button>').join('')+
     '</div><p id="motion-note">Phone motion is off until you allow it.</p><div class="room-controls" role="group" aria-label="Room controls">'+
@@ -195,8 +195,8 @@ function makeRoom(){
   }
   const tileSize=0.5, tileGap=0.05, tileStep=tileSize+tileGap;
   for(let x=0;x<40;x++){
-    for(let z=0;z<40;z++){
-      tile(-10+x*tileStep,-10+z*tileStep,tileSize,(x+z)%2===1);
+    for(let z=0;z<48;z++){
+      tile(-10+x*tileStep,-16+z*tileStep,tileSize,(x+z)%2===1);
     }
   }
   function chair(x,y,z,width,height,depth,color){block(x+chairShift,y,z,width,height,depth,color);}
@@ -309,10 +309,10 @@ function mountRoom(){
     return;
   }
   const defaultAngle=-.32;
-  let angle=defaultAngle, zoom=1, drag=null, frame=0;
+  let angle=defaultAngle, zoom=1, pitchDrag=0, pitchTilt=0, drag=null, frame=0;
   const buddy={x:0.3,z:0.22,phase:0,moving:false};
   let lastMove=0, heardMotion=false, lastFrame=performance.now();
-  const sensor={gamma:null,beta:0,spin:null,spinAt:0,lastG:null,lastB:0,lastT:0};
+  const sensor={gamma:null,beta:0,neutralBeta:null,spin:null,spinAt:0,lastG:null,lastB:0,lastT:0};
   const palImg=new Image();
   let palReady=false, palCut=null;
   palImg.onload=()=>{palCut=cutOutCharacter(palImg);palReady=true;draw();};
@@ -365,6 +365,14 @@ function mountRoom(){
     const dt=Math.min(0.05,Math.max(0,(now-lastFrame)/1000));
     lastFrame=now;
     if(sensor.gamma!=null)angle=defaultAngle+sensor.gamma*0.012;
+    if(!drag && sensor.beta!=null){
+      if(sensor.neutralBeta==null)sensor.neutralBeta=sensor.beta;
+      const tilt=sensor.beta-sensor.neutralBeta;
+      const dead=6;
+      const shifted=Math.abs(tilt)<=dead?0:tilt-Math.sign(tilt)*dead;
+      const target=Math.max(-0.2,Math.min(0.2,shifted*0.008));
+      pitchTilt+=(target-pitchTilt)*0.18;
+    }
     const spin=sensor.spin && now-sensor.spinAt<100 ? sensor.spin : null;
     if(spin){
       if(Math.hypot(spin.a,spin.b,spin.g)<22)return;
@@ -394,8 +402,9 @@ function mountRoom(){
     ctx.clearRect(0,0,width,height);
     const viewing=stage.closest('.room-shell');
     const full=viewing.classList.contains('fill-screen')||document.fullscreenElement===viewing;
-    const scale=Math.min(width/(full?4.5:5.6),height/(full?6:7.5))*zoom;
-    const horizon=height*(full?0.14:0.07);
+    const scale=Math.min(width/(full?4.5:10.2),height/(full?6:12))*zoom;
+    const look=Math.max(-0.2,Math.min(0.2,pitchDrag+pitchTilt));
+    const horizon=height*0.36-scale*1.05+look*height;
     const cosine=Math.cos(angle), sine=Math.sin(angle);
     function project([x,y,z]){
       const horizontal=x*cosine-z*sine;
@@ -481,23 +490,26 @@ function mountRoom(){
   function onFullChange(){syncFullLabel();draw();}
   stage.addEventListener('pointerdown',event=>{
     if(!event.isPrimary || event.button!==0 || event.target.closest('button'))return;
-    drag={id:event.pointerId,x:event.clientX};
+    drag={id:event.pointerId,x:event.clientX,y:event.clientY};
     stage.setPointerCapture(event.pointerId);
     stage.classList.add('dragging');
   });
   stage.addEventListener('pointermove',event=>{
     if(drag?.id!==event.pointerId)return;
     turn((event.clientX-drag.x)*.009);
+    pitchDrag=Math.max(-0.2,Math.min(0.2,pitchDrag+(drag.y-event.clientY)*.0032));
     drag.x=event.clientX;
+    drag.y=event.clientY;
   });
   stage.addEventListener('lostpointercapture',()=>{
     drag=null;
     stage.classList.remove('dragging');
   });
   stage.addEventListener('keydown',event=>{
-    if(event.target!==stage || !['ArrowLeft','ArrowRight'].includes(event.key))return;
+    if(event.target!==stage || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;
     event.preventDefault();
-    turn(event.key==='ArrowLeft'?-.24:.24);
+    if(event.key==='ArrowLeft'||event.key==='ArrowRight')turn(event.key==='ArrowLeft'?-.24:.24);
+    else pitchDrag=Math.max(-0.2,Math.min(0.2,pitchDrag+(event.key==='ArrowUp'?0.06:-0.06)));
   });
   const observer=new ResizeObserver(draw);
   observer.observe(stage);
@@ -510,7 +522,7 @@ function mountRoom(){
   roomView={
     turn,
     zoom(amount){zoom=Math.max(.8,Math.min(1.35,zoom+amount));draw();},
-    reset(){angle=defaultAngle;zoom=1;buddy.x=0.3;buddy.z=0.22;buddy.moving=false;draw();},
+    reset(){angle=defaultAngle;zoom=1;pitchDrag=0;pitchTilt=0;sensor.neutralBeta=sensor.beta;buddy.x=0.3;buddy.z=0.22;buddy.moving=false;draw();},
     async follow(){
       const pending=[];
       try{
